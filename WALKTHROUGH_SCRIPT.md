@@ -24,6 +24,12 @@ Open History, identify the author and timestamp snapshots, and restore an older 
 
 Show the architecture diagram and three D1 tables. Explain the deliberate cuts: no real-time presence, comments, or production auth. With another 2–4 hours, add signed sessions, share roles/revocation, and request-level D1 integration tests.
 
-## 4:20–4:40 — Verification
+## 4:20–4:50 — How AI supported development
 
-Show the passing lint, type-check, test, and production-build commands. Close on the live deployment and the one-minute fast review path in `SUBMISSION.md`.
+Explain that I used OpenAI Codex as a development accelerator, while retaining ownership of the product scope, architecture, and final implementation. It materially sped up repetitive implementation, responsive-layout debugging, Cloudflare deployment work, and verification across API and viewport states.
+
+Call out the judgment applied to its output: I replaced incremental mobile CSS fixes with a deliberate responsive layout, rejected decorative controls that did not perform real actions, tightened imported Word HTML with sanitization, and corrected duplicate sharing results and stale caching uncovered during review.
+
+## 4:50–5:00 — Verification and close
+
+Show the passing lint, type-check, test, and production-build commands. Explain that I verified the important flows manually on the deployed product—document creation, persistence, sharing, cross-user access, file import, responsive behavior, and authorization failures—rather than treating generated output as correct by default. Close on the live deployment and the one-minute fast review path in `SUBMISSION.md`.
