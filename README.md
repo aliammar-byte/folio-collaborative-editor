@@ -153,6 +153,7 @@ The container starts by applying the local D1 migration, then previews the built
 ├── tests/                   # Node test-runner coverage
 ├── docs/adr/                # Architectural decision records
 ├── ARCHITECTURE.md          # Scope and system design note
+├── AI_WORKFLOW.md           # First-person workflow and verification note
 └── SUBMISSION.md            # Reviewer-facing inventory and demo path
 ```
 

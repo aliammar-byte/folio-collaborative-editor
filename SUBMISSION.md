@@ -11,6 +11,7 @@
 - Automated import safety and formatting tests
 - `README.md` with verified setup, usage, quality, and deployment commands
 - `ARCHITECTURE.md` with scope, boundaries, and tradeoffs
+- `AI_WORKFLOW.md` with the required first-person workflow and verification note
 - ADR for the identity and persistence decision
 - GitHub Actions quality workflow
 - Multi-stage non-root Dockerfile
