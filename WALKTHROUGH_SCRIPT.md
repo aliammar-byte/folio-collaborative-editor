@@ -22,9 +22,9 @@ Maya can edit it, and her changes survive a refresh. History shows who created e
 
 ## 1:55–2:25 — How the application works
 
-The README diagram shows the application simply. The browser sends an action, such as saving, to the server. The server checks the information and the person’s permission before storing anything in Cloudflare D1, the database.
+The README diagram shows the flow simply. The browser sends an action to the server, which checks the information and the person’s permission before storing it in the database. Documents, sharing access, and previous versions are kept separately.
 
-The database keeps documents, sharing access, and previous versions separately. This provides a complete screen, server, and storage flow without unnecessary complexity.
+The key decision that shaped the project was using three built-in demo users instead of building account registration. This made ownership and sharing immediately testable within the timebox, while secure login remains the clear next step.
 
 ## 2:25–2:40 — What I intentionally left out
 
