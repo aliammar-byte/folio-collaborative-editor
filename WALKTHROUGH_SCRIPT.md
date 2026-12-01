@@ -18,7 +18,7 @@ I’ll import this Word file. Its filename becomes the title, while its headings
 
 Now I’ll share the document with Maya and switch users from this menu. It appears under “Shared with me,” separate from documents Maya owns.
 
-Maya can edit it, and her changes survive a refresh. History shows who created each saved version and can restore an older one. The server checks access on every request, so the rules are not merely visual.
+Maya can read and download it but cannot change it. History remains visible so she can understand earlier versions. The server blocks editing and restoring for shared users, so the view-only rule is not merely visual.
 
 ## 1:55–2:25 — How the application works
 
@@ -36,4 +36,4 @@ I used OpenAI Codex to speed up repetitive coding, mobile debugging, deployment,
 
 ## 2:55–3:00 — Closing
 
-Finally, I verified Folio with code checks, six automated tests, a production build, and manual testing of the complete live journey.
+Finally, I verified Folio with code checks, eight automated tests, a production build, and manual testing of the complete live journey.

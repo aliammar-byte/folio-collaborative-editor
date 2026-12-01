@@ -17,7 +17,7 @@ Shared writing tools often make a simple review flow feel heavier than the docum
 - Auto-save edits after an 850 ms idle period with visible save status.
 - Import `.txt` and `.md` files up to 1 MB or `.docx` files up to 5 MB as editable documents.
 - Download documents as formatting-preserving Markdown or plain text.
-- Share owner-controlled documents with a seeded teammate.
+- Share owner-controlled documents with a seeded teammate as read-only.
 - Switch between three demo users to verify owned and shared access.
 - Restore any of the 20 most recent saved versions.
 - Search the current user's accessible documents.
@@ -41,7 +41,7 @@ TipTap was the strongest editor-library alternative, but the timeboxed scope onl
 
 ## Architecture
 
-The client owns the editing interaction and debounced save state. Route handlers validate every mutation, enforce ownership or shared access, and write to D1. Each meaningful save creates a revision snapshot.
+The client owns the editing interaction and debounced save state. Route handlers validate every mutation, enforce owner-only changes and read-only shared access, and write to D1. Each meaningful save creates a revision snapshot.
 
 ```mermaid
 flowchart LR
@@ -90,9 +90,9 @@ The repository includes `.env.example` to make the no-secret local setup explici
 1. Open Folio as Ali Ammar and create or import a document.
 2. Change the title, add rich text, and wait for the `Saved` indicator.
 3. Select **Share**, grant Maya Chen access, then use the account menu to switch to Maya.
-4. Open the document under **Shared with me**, edit it, and inspect **History**.
+4. Open the document under **Shared with me**, confirm it is read-only, and inspect **History**.
 5. Download the current document as Markdown from the top bar, or choose Markdown or plain text from its three-dot menu.
-6. Switch back to Ali to see the shared edit and the owner-only delete control.
+6. Switch back to Ali to continue editing with the owner-only controls.
 
 API routes:
 
@@ -113,7 +113,7 @@ npm test
 npm run build
 ```
 
-The automated tests check that imported Markdown keeps supported structure, Word headings and emphasis convert to editable HTML, executable markup is escaped, exports preserve readable structure, and downloaded filenames are filesystem-safe. The production build also verifies route compilation and the deployable Worker artifact.
+The automated tests check that shared access stays read-only, imported Markdown keeps supported structure, Word headings and emphasis convert to editable HTML, executable markup is escaped, exports preserve readable structure, and downloaded filenames are filesystem-safe. The production build also verifies route compilation and the deployable Worker artifact.
 
 ## Deployment
 

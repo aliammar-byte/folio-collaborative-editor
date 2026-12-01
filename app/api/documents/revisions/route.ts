@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { documents, revisions } from "@/db/schema";
+import { canEditDocument } from "@/lib/document-permissions";
 import { apiError, canAccess, readDemoUser } from "@/lib/documents";
 
 export async function GET(request: Request) {
@@ -24,7 +25,11 @@ export async function POST(request: Request) {
   const parsed = restoreSchema.safeParse(await request.json());
   if (!userId || !parsed.success) return Response.json({ error: "Invalid request." }, { status: 400 });
   try {
-    if (!(await canAccess(parsed.data.documentId, userId))) return Response.json({ error: "Document not found." }, { status: 404 });
+    const access = await canAccess(parsed.data.documentId, userId);
+    if (!access) return Response.json({ error: "Document not found." }, { status: 404 });
+    if (!canEditDocument(access.ownerId, userId)) {
+      return Response.json({ error: "Only the owner can restore a version." }, { status: 403 });
+    }
     const db = getDb();
     const [revision] = await db.select().from(revisions).where(eq(revisions.id, parsed.data.revisionId)).limit(1);
     if (!revision || revision.documentId !== parsed.data.documentId) return Response.json({ error: "Revision not found." }, { status: 404 });

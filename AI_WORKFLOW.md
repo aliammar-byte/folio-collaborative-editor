@@ -18,7 +18,7 @@ I used OpenAI Codex as a development accelerator for targeted implementation, re
 
 ## How I verified the result
 
-- Ran ESLint, strict TypeScript checks, six automated tests, production builds, and a Cloudflare deployment dry run.
+- Ran ESLint, strict TypeScript checks, eight automated tests, production builds, and a Cloudflare deployment dry run.
 - Confirmed the dependency audit reports zero known vulnerabilities.
 - Tested the interface at desktop, tablet, and 390-pixel mobile widths, including navigation, dialogs, menus, editing, and overflow behavior.
 - Exercised live API flows for creation, sharing, cross-user access, persistence, authorization failures, and cleanup.

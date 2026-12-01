@@ -3,11 +3,12 @@
 import {
   Bold, Check, ChevronDown, Clock3, Cloud, Download, FilePlus2, FileText, FolderOpen,
   Heading1, Heading2, History, Import, Italic, List, ListOrdered, LoaderCircle,
-  Menu, MoreHorizontal, Pencil, Plus, Redo2, Search, Share2, Trash2,
+  Lock, Menu, MoreHorizontal, Pencil, Plus, Redo2, Search, Share2, Trash2,
   Underline, Undo2, Users, X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { demoUsers, getDemoUser, type DemoUserId } from "@/lib/demo-users";
+import { canEditDocument } from "@/lib/document-permissions";
 import { escapeHtml, markdownToHtml } from "@/lib/markdown";
 import { sanitizeRichText } from "@/lib/sanitize-rich-text";
 import { exportFilename, richTextToMarkdown, richTextToPlainText, type ExportFormat } from "@/lib/export-document";
@@ -52,6 +53,7 @@ export function FolioApp() {
   const fileRef = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = documents.find((document) => document.id === activeId) ?? null;
+  const activeCanEdit = active ? canEditDocument(active.ownerId, userId) : false;
 
   const request = useCallback(async (url: string, init?: RequestInit) => {
     const response = await fetch(url, { ...init, headers: { "Content-Type": "application/json", "x-demo-user": userId, ...init?.headers } });
@@ -117,7 +119,7 @@ export function FolioApp() {
   };
 
   const updateActive = (patch: Partial<DocumentRecord>) => {
-    if (!active) return;
+    if (!active || !activeCanEdit) return;
     const next = { ...active, ...patch };
     setDocuments((rows) => rows.map((row) => row.id === active.id ? next : row));
     queueSave(next);
@@ -188,7 +190,7 @@ export function FolioApp() {
   };
 
   const restoreRevision = async (revisionId: number) => {
-    if (!active) return;
+    if (!active || !activeCanEdit) return;
     try {
       const data = await request("/api/documents/revisions", { method: "POST", body: JSON.stringify({ documentId: active.id, revisionId }) });
       const document = data.document as DocumentRecord;
@@ -263,10 +265,10 @@ export function FolioApp() {
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar"><Menu size={20} /></button>
           <div className="document-identity">
-            {active ? <><input className="title-input" aria-label="Document title" value={active.title} onChange={(event) => updateActive({ title: event.target.value || "Untitled document" })} /><div className={`save-state save-${saveState}`}>{saveState === "saving" ? <LoaderCircle className="spin" size={13} /> : saveState === "saved" ? <Check size={13} /> : <Clock3 size={13} />}<span>{saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving" : saveState === "error" ? "Save failed" : "Unsaved"}</span></div></> : <span className="title-placeholder">Folio workspace</span>}
+            {active ? <><input className="title-input" aria-label="Document title" value={active.title} readOnly={!activeCanEdit} onChange={(event) => updateActive({ title: event.target.value || "Untitled document" })} />{activeCanEdit ? <div className={`save-state save-${saveState}`}>{saveState === "saving" ? <LoaderCircle className="spin" size={13} /> : saveState === "saved" ? <Check size={13} /> : <Clock3 size={13} />}<span>{saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving" : saveState === "error" ? "Save failed" : "Unsaved"}</span></div> : <div className="save-state view-only-state"><Lock size={13} /><span>View only</span></div>}</> : <span className="title-placeholder">Folio workspace</span>}
           </div>
           <div className="top-actions">
-            {active && <div className="owner-chip"><UserAvatar userId={active.ownerId} small /><span>{active.ownerId === userId ? "Owned by you" : getDemoUser(active.ownerId).name}</span></div>}
+            {active && <div className="owner-chip"><UserAvatar userId={active.ownerId} small /><span>{activeCanEdit ? "Owned by you" : `View only · ${getDemoUser(active.ownerId).name}`}</span></div>}
             {active && <button className="secondary-button download-label" onClick={() => downloadDocument(active, "md")}><Download size={16} /> Download</button>}
             {active && <button className="secondary-button history-label" onClick={() => void openHistory()}><History size={16} /> History</button>}
             {active && <button className="share-button" onClick={() => setShareOpen(true)} disabled={active.ownerId !== userId}><Share2 size={16} /> Share</button>}
@@ -278,7 +280,7 @@ export function FolioApp() {
         </header>
 
         {loading ? <div className="center-state"><LoaderCircle className="spin" size={28} /><p>Opening your workspace…</p></div> : active ? <>
-          <div className="toolbar" role="toolbar" aria-label="Text formatting">
+          {activeCanEdit ? <div className="toolbar" role="toolbar" aria-label="Text formatting">
             <button onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("undo")} aria-label="Undo"><Undo2 size={17} /></button>
             <button onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("redo")} aria-label="Redo"><Redo2 size={17} /></button><span className="divider" />
             <button onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("formatBlock", "h1")} aria-label="Heading 1"><Heading1 size={17} /></button>
@@ -289,18 +291,18 @@ export function FolioApp() {
             <button onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("insertUnorderedList")} aria-label="Bulleted list"><List size={18} /></button>
             <button onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={18} /></button>
             <div className="toolbar-spacer" /><button onClick={() => void deleteDocument()} disabled={active.ownerId !== userId} aria-label="Delete document"><Trash2 size={17} /></button>
-          </div>
+          </div> : <div className="toolbar read-only-toolbar" role="status"><Lock size={16} /><span>View only — only {getDemoUser(active.ownerId).name} can edit this document.</span></div>}
           <div className="editor-stage">
             <div className="editor-paper">
-              <div ref={editorRef} className="editor" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Document content" onInput={(event) => updateActive({ content: event.currentTarget.innerHTML })} />
+              <div ref={editorRef} className={`editor ${activeCanEdit ? "" : "editor-read-only"}`} contentEditable={activeCanEdit} suppressContentEditableWarning role="textbox" aria-multiline="true" aria-readonly={!activeCanEdit} aria-label="Document content" onInput={(event) => updateActive({ content: event.currentTarget.innerHTML })} />
               <footer className="paper-footer"><span>{active.ownerId === userId ? "Owned by you" : `Shared by ${getDemoUser(active.ownerId).name}`}</span><span>Last edited {relativeTime(active.updatedAt)}</span></footer>
             </div>
           </div>
         </> : <div className="empty-state"><section className="empty-panel"><span className="empty-icon"><FilePlus2 size={28} /></span><p className="empty-eyebrow">Your workspace is ready</p><h1>Your next idea starts here.</h1><p className="empty-copy">Create a focused writing space or bring in a draft you already have.</p><div className="empty-actions"><button className="new-document" onClick={() => void createDocument()}><Plus size={18} /> New document</button><button className="secondary-button" onClick={() => fileRef.current?.click()}><Import size={17} /> Import file</button></div><p className="empty-hint">Import Word, Markdown, or plain text · Changes save automatically</p></section></div>}
       </section>
 
-      {shareOpen && active && <Modal title="Share document" onClose={() => setShareOpen(false)}><p className="modal-intro">Give a teammate edit access to <strong>{active.title}</strong>.</p><label className="field-label" htmlFor="share-user">Teammate</label><select id="share-user" value={selectedShareUser} onChange={(event) => setSelectedShareUser(event.target.value as DemoUserId)}>{demoUsers.filter((user) => user.id !== userId).map((user) => <option key={user.id} value={user.id}>{user.name} · {user.email}</option>)}</select><div className="permission-row"><span><Users size={17} /> Can edit</span><small>Demo collaborators have full editing access.</small></div><div className="modal-actions"><button className="secondary-button" onClick={() => setShareOpen(false)}>Cancel</button><button className="share-button" onClick={() => void share()}><Share2 size={16} /> Share document</button></div></Modal>}
-      {historyOpen && active && <div className="drawer-scrim" onClick={() => setHistoryOpen(false)}><aside className="history-drawer" onClick={(event) => event.stopPropagation()}><div className="drawer-head"><div><span>Version history</span><h2>{active.title}</h2></div><button className="icon-button" onClick={() => setHistoryOpen(false)} aria-label="Close history"><X size={19} /></button></div><div className="revision-list">{revisions.map((revision, index) => <article key={revision.id}><div><UserAvatar userId={revision.authorId} small /><span><strong>{index === 0 ? "Current version" : new Intl.DateTimeFormat("en", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(`${revision.createdAt}Z`))}</strong><small>Edited by {getDemoUser(revision.authorId).name}</small></span></div><button onClick={() => void restoreRevision(revision.id)} disabled={index === 0}>{index === 0 ? "Current" : "Restore"}</button></article>)}</div></aside></div>}
+      {shareOpen && active && <Modal title="Share document" onClose={() => setShareOpen(false)}><p className="modal-intro">Give a teammate view access to <strong>{active.title}</strong>.</p><label className="field-label" htmlFor="share-user">Teammate</label><select id="share-user" value={selectedShareUser} onChange={(event) => setSelectedShareUser(event.target.value as DemoUserId)}>{demoUsers.filter((user) => user.id !== userId).map((user) => <option key={user.id} value={user.id}>{user.name} · {user.email}</option>)}</select><div className="permission-row"><span><Lock size={17} /> Can view</span><small>Shared documents are read-only for teammates.</small></div><div className="modal-actions"><button className="secondary-button" onClick={() => setShareOpen(false)}>Cancel</button><button className="share-button" onClick={() => void share()}><Share2 size={16} /> Share document</button></div></Modal>}
+      {historyOpen && active && <div className="drawer-scrim" onClick={() => setHistoryOpen(false)}><aside className="history-drawer" onClick={(event) => event.stopPropagation()}><div className="drawer-head"><div><span>Version history</span><h2>{active.title}</h2></div><button className="icon-button" onClick={() => setHistoryOpen(false)} aria-label="Close history"><X size={19} /></button></div><div className="revision-list">{revisions.map((revision, index) => <article key={revision.id}><div><UserAvatar userId={revision.authorId} small /><span><strong>{index === 0 ? "Current version" : new Intl.DateTimeFormat("en", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(`${revision.createdAt}Z`))}</strong><small>Edited by {getDemoUser(revision.authorId).name}</small></span></div>{activeCanEdit && <button onClick={() => void restoreRevision(revision.id)} disabled={index === 0}>{index === 0 ? "Current" : "Restore"}</button>}</article>)}</div></aside></div>}
       {toast && <div className="toast"><Check size={16} />{toast}</div>}
     </main>
   );

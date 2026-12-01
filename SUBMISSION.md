@@ -24,7 +24,7 @@
 3. Create a document as Ali Ammar and add rich formatting.
 4. Share it with Maya Chen.
 5. Switch to Maya from the top-right account menu.
-6. Open the item under **Shared with me**, edit it, and restore a version.
+6. Open the item under **Shared with me**, confirm the view-only state, and inspect its history.
 7. Refresh to verify persistence, then download the document as Markdown or plain text.
 
 ## Demo users

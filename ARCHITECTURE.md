@@ -2,7 +2,7 @@
 
 ## Product slice
 
-I prioritized a complete collaborative handoff over breadth: one owner creates and formats a durable document, shares it, a second user finds it in a visibly separate collection, and both users can reopen and edit it. File import is a first-class document creation path rather than a disconnected attachment. Version history, Word import, and document export are focused enhancements that strengthen trust and file interoperability without expanding the collaboration model.
+I prioritized a complete collaborative handoff over breadth: one owner creates and formats a durable document, shares it, and a second user finds it in a visibly separate read-only collection. File import is a first-class document creation path rather than a disconnected attachment. Version history, Word import, and document export are focused enhancements that strengthen trust and file interoperability without expanding the collaboration model.
 
 I intentionally excluded real-time cursors, comments, folders, and production authentication. Each adds a separate interaction or infrastructure surface and would reduce confidence in the core flow inside the assignment timebox.
 
@@ -16,7 +16,7 @@ I intentionally excluded real-time cursors, comments, folders, and production au
 
 ## Access model
 
-The app has three seeded identities so reviewers can demonstrate sharing without registration. Every request validates the identity header against that fixed set. Reads and writes require either `documents.owner_id = user` or a matching `shares` row. Only the owner can share or delete. The UI mirrors these restrictions, but the route handlers are the security boundary.
+The app has three seeded identities so reviewers can demonstrate sharing without registration. Every request validates the identity header against that fixed set. Owners can read and modify their documents; a matching `shares` row grants read-only access. Only the owner can edit, restore, share, or delete. The UI mirrors these restrictions, but the route handlers are the security boundary.
 
 This model is intentionally demonstrative rather than production authentication. A production transition would replace the header with a signed session while preserving the document policy and schema.
 

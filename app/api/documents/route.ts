@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { documents, revisions } from "@/db/schema";
+import { canEditDocument } from "@/lib/document-permissions";
 import { apiError, canAccess, listDocuments, readDemoUser } from "@/lib/documents";
 
 const createSchema = z.object({
@@ -47,7 +48,11 @@ export async function PATCH(request: Request) {
   const parsed = updateSchema.safeParse(await request.json());
   if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message }, { status: 400 });
   try {
-    if (!(await canAccess(parsed.data.id, userId))) return Response.json({ error: "Document not found." }, { status: 404 });
+    const access = await canAccess(parsed.data.id, userId);
+    if (!access) return Response.json({ error: "Document not found." }, { status: 404 });
+    if (!canEditDocument(access.ownerId, userId)) {
+      return Response.json({ error: "Only the owner can edit this document." }, { status: 403 });
+    }
     const db = getDb();
     const [existing] = await db.select().from(documents).where(eq(documents.id, parsed.data.id)).limit(1);
     if (!existing) return Response.json({ error: "Document not found." }, { status: 404 });
