@@ -1,35 +1,31 @@
-# Walkthrough script (3–5 minutes)
+# Walkthrough script (3 minutes)
 
-## 0:00–0:35 — Product and scope
+## 0:00–0:15 — Product and scope
 
-Introduce Folio as a focused collaborative writing tool. Explain that the shipped slice emphasizes a complete create–edit–share–reopen loop and uses seeded identities to make evaluation immediate.
+Introduce Folio as a focused collaborative editor. The shipped slice covers one complete workflow: create, format, save, share, and reopen a document. Seeded users make sharing immediately testable without registration.
 
-## 0:35–1:35 — Core editor
+## 0:15–1:05 — Main user flow and editor
 
-Create a document, rename it, add a heading and body copy, then demonstrate bold, italic, underline, and a list. Point out the explicit auto-save states and refresh the page to prove durable persistence.
+As Ali Ammar, create and rename a document. Add a heading and short paragraph, then demonstrate bold, italic, underline, and a list. Wait for **Saved**, refresh, and reopen it to prove content and formatting persist in D1. Briefly show search and Markdown download.
 
-## 1:35–2:10 — Import
+## 1:05–1:30 — File import
 
-Import a small Word document. Show that its filename becomes the title and its headings, emphasis, and lists become editable rich text. Mention the visible 5 MB Word limit and the `.txt`/`.md` alternatives.
+Import a small `.docx` file and show that its title, headings, emphasis, and lists become editable. Mention the visible `.txt`, `.md`, and `.docx` support, file-size validation, and import sanitization.
 
-## 2:10–3:00 — Sharing
+## 1:30–2:05 — Sharing and version history
 
-Share the document with Maya Chen. Switch users from the top-right menu, show the document under **Shared with me**, edit it, and switch back to Ali. Point out that sharing and delete permissions are enforced in the API, not only hidden in the UI.
+Share the document with Maya Chen, switch users, and open it under **Shared with me**. Edit it as Maya and open **History** to show the author and revisions. Refresh to demonstrate durable shared access. Explain that the API enforces ownership and access; the UI distinction is not the security boundary.
 
-## 3:00–3:35 — Version history
+## 2:05–2:30 — Implementation decisions and deliberate cuts
 
-Open History, identify the author and timestamp snapshots, and restore an older version. Explain why this was chosen as the single enhancement: it makes auto-save and asynchronous collaboration safer.
+Show the architecture diagram. Explain the key decisions: React and TypeScript for the UI, validated route handlers, Drizzle and D1 persistence, and seeded identities for a reviewable sharing model. Every meaningful save creates a revision.
 
-## 3:35–4:20 — Architecture and tradeoffs
+State the deliberate cuts: no real-time cursors, comments, folders, or production authentication. I prioritized a reliable end-to-end handoff instead. Next, I would add signed sessions, share roles and revocation, and D1 integration tests.
 
-Show the architecture diagram and three D1 tables. Explain the deliberate cuts: no real-time presence, comments, or production auth. With another 2–4 hours, add signed sessions, share roles/revocation, and request-level D1 integration tests.
+## 2:30–2:50 — How AI supported development
 
-## 4:20–4:50 — How AI supported development
+Explain that I used OpenAI Codex to accelerate repetitive implementation, responsive debugging, deployment, and verification. I retained ownership of scope and architecture, rejected non-functional controls, replaced piecemeal mobile fixes with a deliberate responsive layout, and strengthened generated import logic with sanitization.
 
-Explain that I used OpenAI Codex as a development accelerator, while retaining ownership of the product scope, architecture, and final implementation. It materially sped up repetitive implementation, responsive-layout debugging, Cloudflare deployment work, and verification across API and viewport states.
+## 2:50–3:00 — Verification and close
 
-Call out the judgment applied to its output: I replaced incremental mobile CSS fixes with a deliberate responsive layout, rejected decorative controls that did not perform real actions, tightened imported Word HTML with sanitization, and corrected duplicate sharing results and stale caching uncovered during review.
-
-## 4:50–5:00 — Verification and close
-
-Show the passing lint, type-check, test, and production-build commands. Explain that I verified the important flows manually on the deployed product—document creation, persistence, sharing, cross-user access, file import, responsive behavior, and authorization failures—rather than treating generated output as correct by default. Close on the live deployment and the one-minute fast review path in `SUBMISSION.md`.
+Show the passing lint, type-check, six tests, build, and live deployment. Close by saying I manually verified the complete workflow and authorization behavior instead of assuming generated output was correct.
