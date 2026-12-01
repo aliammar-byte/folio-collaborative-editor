@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  Bold, Check, ChevronDown, Clock3, FilePlus2, FileText, FolderOpen,
+  Bold, Check, ChevronDown, Clock3, Cloud, FilePlus2, FileText, FolderOpen,
   Heading1, Heading2, History, Import, Italic, List, ListOrdered, LoaderCircle,
-  Menu, MoreHorizontal, Plus, Redo2, Search, Share2, Sparkles, Trash2,
+  Menu, MoreHorizontal, Plus, Redo2, Search, Share2, Trash2,
   Underline, Undo2, Users, X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -177,7 +177,7 @@ export function FolioApp() {
   return (
     <main className="app-shell">
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
-        <div className="brand"><span className="brand-mark"><FileText size={20} /></span><span>Folio</span><button className="icon-button mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar"><X size={19} /></button></div>
+        <div className="brand"><span className="brand-mark"><FileText size={19} /></span><span className="brand-copy"><strong>Folio</strong><small>Team workspace</small></span><button className="icon-button mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar"><X size={19} /></button></div>
         <button className="new-document" onClick={() => void createDocument()}><Plus size={18} /> New document</button>
         <button className="import-button" onClick={() => fileRef.current?.click()}><Import size={17} /> Import file <span>.txt · .md</span></button>
         <input ref={fileRef} type="file" accept=".txt,.md,text/plain,text/markdown" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importFile(file); event.target.value = ""; }} />
@@ -186,7 +186,7 @@ export function FolioApp() {
           <DocumentSection label="My documents" icon={<FolderOpen size={14} />} rows={owned} activeId={activeId} onSelect={setActiveId} />
           <DocumentSection label="Shared with me" icon={<Users size={14} />} rows={shared} activeId={activeId} onSelect={setActiveId} />
         </nav>
-        <div className="sidebar-tip"><Sparkles size={16} /><div><strong>Quick demo</strong><p>Share a document, then switch users to see access update.</p></div></div>
+        <div className="sidebar-status"><span className="status-icon"><Cloud size={15} /></span><div><strong>Cloud workspace</strong><p>Changes persist automatically</p></div><span className="status-dot" aria-label="Connected" /></div>
       </aside>
       {sidebarOpen && <button className="sidebar-scrim" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar" />}
 
@@ -197,6 +197,7 @@ export function FolioApp() {
             {active ? <><input className="title-input" aria-label="Document title" value={active.title} onChange={(event) => updateActive({ title: event.target.value || "Untitled document" })} /><div className={`save-state save-${saveState}`}>{saveState === "saving" ? <LoaderCircle className="spin" size={13} /> : saveState === "saved" ? <Check size={13} /> : <Clock3 size={13} />}<span>{saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving" : saveState === "error" ? "Save failed" : "Unsaved"}</span></div></> : <span className="title-placeholder">Folio workspace</span>}
           </div>
           <div className="top-actions">
+            {active && <div className="owner-chip"><UserAvatar userId={active.ownerId} small /><span>{active.ownerId === userId ? "Owned by you" : getDemoUser(active.ownerId).name}</span></div>}
             {active && <button className="secondary-button history-label" onClick={() => void openHistory()}><History size={16} /> History</button>}
             {active && <button className="share-button" onClick={() => setShareOpen(true)} disabled={active.ownerId !== userId}><Share2 size={16} /> Share</button>}
             <div className="account-wrap">
