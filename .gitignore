@@ -28,6 +28,7 @@ yarn-error.log*
 
 # Local environment and keys
 .env*
+!.env.example
 .dev.vars*
 *.pem
 
@@ -35,9 +36,8 @@ yarn-error.log*
 /.wrangler/
 /.sites-runtime/
 
-# Workspace scaffolding and publication archives
+# Local publication archives
 /outputs/
-/work/
 
 # OS metadata
 .DS_Store

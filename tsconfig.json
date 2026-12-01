@@ -48,7 +48,6 @@
     ".vinext",
     ".wrangler",
     ".sites-runtime",
-    "outputs",
-    "work"
+    "outputs"
   ]
 }

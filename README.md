@@ -69,7 +69,7 @@ From the extracted source folder:
 ```bash
 npm ci
 npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_absurd_captain_stacy.sql
+npm run db:migrate:local
 npm run dev
 ```
 
@@ -77,7 +77,7 @@ Open `http://localhost:5173`. The first three commands install locked dependenci
 
 ## Configuration
 
-No environment variables are required. The hosting manifest declares one provisioned D1 binding:
+No environment variables are required. `wrangler.jsonc` declares one provisioned D1 binding:
 
 | Name | Purpose | Example | Required? |
 | --- | --- | --- | --- |
@@ -150,6 +150,7 @@ The container starts by applying the local D1 migration, then previews the built
 ├── db/                      # Drizzle database access and schema
 ├── drizzle/                 # Immutable D1 migration
 ├── lib/                     # Users, access helpers, and safe import conversion
+├── scripts/                 # Container startup helper
 ├── tests/                   # Node test-runner coverage
 ├── docs/adr/                # Architectural decision records
 ├── ARCHITECTURE.md          # Scope and system design note
