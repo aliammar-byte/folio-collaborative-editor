@@ -2,9 +2,9 @@
 
 ## Product slice
 
-I prioritized a complete collaborative handoff over breadth: one owner creates and formats a durable document, shares it, a second user finds it in a visibly separate collection, and both users can reopen and edit it. File import is a first-class document creation path rather than a disconnected attachment. Version history is the single enhancement because it reinforces trust in auto-save and shared editing.
+I prioritized a complete collaborative handoff over breadth: one owner creates and formats a durable document, shares it, a second user finds it in a visibly separate collection, and both users can reopen and edit it. File import is a first-class document creation path rather than a disconnected attachment. Version history, Word import, and document export are focused enhancements that strengthen trust and file interoperability without expanding the collaboration model.
 
-I intentionally excluded real-time cursors, comments, exports, folders, and production authentication. Each adds a separate interaction or infrastructure surface and would reduce confidence in the core flow inside the assignment timebox.
+I intentionally excluded real-time cursors, comments, folders, and production authentication. Each adds a separate interaction or infrastructure surface and would reduce confidence in the core flow inside the assignment timebox.
 
 ## Boundaries
 

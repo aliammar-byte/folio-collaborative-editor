@@ -19,11 +19,12 @@
 ## Fast review path
 
 1. Open the live product.
-2. Create a document as Ali Ammar and add rich formatting.
-3. Share it with Maya Chen.
-4. Switch to Maya from the top-right account menu.
-5. Open the item under **Shared with me**, edit it, and restore a version.
-6. Refresh to verify persistence.
+2. Import a `.txt`, `.md`, or `.docx` file and confirm it becomes an editable document.
+3. Create a document as Ali Ammar and add rich formatting.
+4. Share it with Maya Chen.
+5. Switch to Maya from the top-right account menu.
+6. Open the item under **Shared with me**, edit it, and restore a version.
+7. Refresh to verify persistence, then download the document as Markdown or plain text.
 
 ## Demo users
 

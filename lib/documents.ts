@@ -38,6 +38,7 @@ export async function listDocuments(userId: DemoUserId) {
     .from(documents)
     .leftJoin(shares, eq(shares.documentId, documents.id))
     .where(or(eq(documents.ownerId, userId), eq(shares.userId, userId)))
+    .groupBy(documents.id)
     .orderBy(desc(documents.updatedAt));
 }
 
