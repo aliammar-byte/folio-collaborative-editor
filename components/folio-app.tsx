@@ -3,7 +3,7 @@
 import {
   Bold, Check, ChevronDown, Clock3, Cloud, FilePlus2, FileText, FolderOpen,
   Heading1, Heading2, History, Import, Italic, List, ListOrdered, LoaderCircle,
-  Menu, MoreHorizontal, Plus, Redo2, Search, Share2, Trash2,
+  Menu, MoreHorizontal, Pencil, Plus, Redo2, Search, Share2, Trash2,
   Underline, Undo2, Users, X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -41,6 +41,7 @@ export function FolioApp() {
   const [shareOpen, setShareOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [documentMenuId, setDocumentMenuId] = useState<string | null>(null);
   const [selectedShareUser, setSelectedShareUser] = useState<DemoUserId>("maya");
   const [revisions, setRevisions] = useState<Revision[]>([]);
   const [toast, setToast] = useState<string | null>(null);
@@ -75,6 +76,19 @@ export function FolioApp() {
     const task = window.setTimeout(() => void loadDocuments(), 0);
     return () => window.clearTimeout(task);
   }, [loadDocuments]);
+
+  useEffect(() => {
+    const closeMenu = () => setDocumentMenuId(null);
+    const closeMenuWithEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    window.addEventListener("click", closeMenu);
+    window.addEventListener("keydown", closeMenuWithEscape);
+    return () => {
+      window.removeEventListener("click", closeMenu);
+      window.removeEventListener("keydown", closeMenuWithEscape);
+    };
+  }, []);
 
   useEffect(() => {
     if (editorRef.current && active) {
@@ -161,6 +175,29 @@ export function FolioApp() {
     } catch (error) { showToast(error instanceof Error ? error.message : "Could not share document."); }
   };
 
+  const renameDocument = async (document: DocumentRecord) => {
+    if (document.ownerId !== userId) return;
+    const title = window.prompt("Rename document", document.title)?.trim();
+    if (!title || title === document.title) return;
+    try {
+      const data = await request("/api/documents", { method: "PATCH", body: JSON.stringify({ id: document.id, title, content: document.content }) });
+      const updated = data.document as DocumentRecord;
+      setDocuments((rows) => rows.map((row) => row.id === updated.id ? updated : row));
+      showToast("Document renamed");
+    } catch (error) { showToast(error instanceof Error ? error.message : "Could not rename document."); }
+  };
+
+  const deleteDocumentFromMenu = async (document: DocumentRecord) => {
+    if (document.ownerId !== userId || !window.confirm(`Delete "${document.title}"?`)) return;
+    try {
+      await request(`/api/documents?id=${encodeURIComponent(document.id)}`, { method: "DELETE" });
+      const remaining = documents.filter((row) => row.id !== document.id);
+      setDocuments(remaining);
+      if (activeId === document.id) setActiveId(remaining[0]?.id ?? null);
+      showToast("Document deleted");
+    } catch (error) { showToast(error instanceof Error ? error.message : "Could not delete document."); }
+  };
+
   const deleteDocument = async () => {
     if (!active || active.ownerId !== userId || !window.confirm(`Delete “${active.title}”?`)) return;
     try {
@@ -183,8 +220,8 @@ export function FolioApp() {
         <input ref={fileRef} type="file" accept=".txt,.md,text/plain,text/markdown" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importFile(file); event.target.value = ""; }} />
         <div className="search"><Search size={16} /><input aria-label="Search documents" placeholder="Search documents" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
         <nav className="document-nav" aria-label="Documents">
-          <DocumentSection label="My documents" icon={<FolderOpen size={14} />} rows={owned} activeId={activeId} onSelect={setActiveId} />
-          <DocumentSection label="Shared with me" icon={<Users size={14} />} rows={shared} activeId={activeId} onSelect={setActiveId} />
+          <DocumentSection label="My documents" icon={<FolderOpen size={14} />} rows={owned} activeId={activeId} userId={userId} menuId={documentMenuId} onSelect={setActiveId} onToggleMenu={setDocumentMenuId} onRename={renameDocument} onDelete={deleteDocumentFromMenu} />
+          <DocumentSection label="Shared with me" icon={<Users size={14} />} rows={shared} activeId={activeId} userId={userId} menuId={documentMenuId} onSelect={setActiveId} onToggleMenu={setDocumentMenuId} onRename={renameDocument} onDelete={deleteDocumentFromMenu} />
         </nav>
         <div className="sidebar-status"><span className="status-icon"><Cloud size={15} /></span><div><strong>Cloud workspace</strong><p>Changes persist automatically</p></div><span className="status-dot" aria-label="Connected" /></div>
       </aside>
@@ -236,8 +273,29 @@ export function FolioApp() {
   );
 }
 
-function DocumentSection({ label, icon, rows, activeId, onSelect }: { label: string; icon: React.ReactNode; rows: DocumentRecord[]; activeId: string | null; onSelect: (id: string) => void }) {
-  return <section className="nav-section"><div className="nav-label">{icon}<span>{label}</span><small>{rows.length}</small></div>{rows.length ? rows.map((row) => <button className={row.id === activeId ? "document-link active" : "document-link"} key={row.id} onClick={() => onSelect(row.id)}><FileText size={16} /><span><strong>{row.title}</strong><small>Edited {relativeTime(row.updatedAt)}</small></span><MoreHorizontal size={15} /></button>) : <p className="nav-empty">Nothing here yet</p>}</section>;
+type DocumentSectionProps = {
+  label: string;
+  icon: React.ReactNode;
+  rows: DocumentRecord[];
+  activeId: string | null;
+  userId: string;
+  menuId: string | null;
+  onSelect: (id: string) => void;
+  onToggleMenu: (id: string | null) => void;
+  onRename: (document: DocumentRecord) => Promise<void>;
+  onDelete: (document: DocumentRecord) => Promise<void>;
+};
+
+function DocumentSection({ label, icon, rows, activeId, userId, menuId, onSelect, onToggleMenu, onRename, onDelete }: DocumentSectionProps) {
+  return <section className="nav-section"><div className="nav-label">{icon}<span>{label}</span><small>{rows.length}</small></div>{rows.length ? rows.map((row) => <div className={row.id === activeId ? "document-row active" : "document-row"} key={row.id}>
+    <button className="document-link" onClick={() => onSelect(row.id)}><FileText size={16} /><span><strong>{row.title}</strong><small>Edited {relativeTime(row.updatedAt)}</small></span></button>
+    <button className="document-menu-trigger" aria-label={`Actions for ${row.title}`} aria-haspopup="menu" aria-expanded={menuId === row.id} onClick={(event) => { event.stopPropagation(); onToggleMenu(menuId === row.id ? null : row.id); }}><MoreHorizontal size={16} /></button>
+    {menuId === row.id && <div className="document-menu" role="menu" onClick={(event) => event.stopPropagation()}>
+      <button role="menuitem" onClick={() => { onSelect(row.id); onToggleMenu(null); }}><FileText size={15} /> Open</button>
+      {row.ownerId === userId && <button role="menuitem" onClick={() => { onToggleMenu(null); void onRename(row); }}><Pencil size={15} /> Rename</button>}
+      {row.ownerId === userId && <button className="danger" role="menuitem" onClick={() => { onToggleMenu(null); void onDelete(row); }}><Trash2 size={15} /> Delete</button>}
+    </div>}
+  </div>) : <p className="nav-empty">Nothing here yet</p>}</section>;
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
