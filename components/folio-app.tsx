@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Bold, Check, ChevronDown, Clock3, Cloud, FilePlus2, FileText, FolderOpen,
+  Bold, Check, ChevronDown, Clock3, Cloud, Download, FilePlus2, FileText, FolderOpen,
   Heading1, Heading2, History, Import, Italic, List, ListOrdered, LoaderCircle,
   Menu, MoreHorizontal, Pencil, Plus, Redo2, Search, Share2, Trash2,
   Underline, Undo2, Users, X,
@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { demoUsers, getDemoUser, type DemoUserId } from "@/lib/demo-users";
 import { escapeHtml, markdownToHtml } from "@/lib/markdown";
 import { sanitizeRichText } from "@/lib/sanitize-rich-text";
+import { exportFilename, richTextToMarkdown, richTextToPlainText, type ExportFormat } from "@/lib/export-document";
 
 type DocumentRecord = { id: string; title: string; content: string; ownerId: string; createdAt: string; updatedAt: string };
 type Revision = { id: number; title: string; content: string; authorId: string; createdAt: string };
@@ -140,6 +141,18 @@ export function FolioApp() {
     await createDocument(title, content || "<p></p>");
   };
 
+  const downloadDocument = (document: DocumentRecord, format: ExportFormat) => {
+    const content = format === "md" ? richTextToMarkdown(document.content) : richTextToPlainText(document.content);
+    const blob = new Blob([content], { type: format === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = exportFilename(document.title, format);
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    showToast(`Downloaded ${format === "md" ? "Markdown" : "plain text"}`);
+  };
+
   const runCommand = (command: string, value?: string) => {
     editorRef.current?.focus();
     document.execCommand(command, false, value);
@@ -220,8 +233,8 @@ export function FolioApp() {
         <input ref={fileRef} type="file" accept=".txt,.md,text/plain,text/markdown" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importFile(file); event.target.value = ""; }} />
         <div className="search"><Search size={16} /><input aria-label="Search documents" placeholder="Search documents" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
         <nav className="document-nav" aria-label="Documents">
-          <DocumentSection label="My documents" icon={<FolderOpen size={14} />} rows={owned} activeId={activeId} userId={userId} menuId={documentMenuId} onSelect={setActiveId} onToggleMenu={setDocumentMenuId} onRename={renameDocument} onDelete={deleteDocumentFromMenu} />
-          <DocumentSection label="Shared with me" icon={<Users size={14} />} rows={shared} activeId={activeId} userId={userId} menuId={documentMenuId} onSelect={setActiveId} onToggleMenu={setDocumentMenuId} onRename={renameDocument} onDelete={deleteDocumentFromMenu} />
+          <DocumentSection label="My documents" icon={<FolderOpen size={14} />} rows={owned} activeId={activeId} userId={userId} menuId={documentMenuId} onSelect={setActiveId} onToggleMenu={setDocumentMenuId} onRename={renameDocument} onDelete={deleteDocumentFromMenu} onDownload={downloadDocument} />
+          <DocumentSection label="Shared with me" icon={<Users size={14} />} rows={shared} activeId={activeId} userId={userId} menuId={documentMenuId} onSelect={setActiveId} onToggleMenu={setDocumentMenuId} onRename={renameDocument} onDelete={deleteDocumentFromMenu} onDownload={downloadDocument} />
         </nav>
         <div className="sidebar-status"><span className="status-icon"><Cloud size={15} /></span><div><strong>Cloud workspace</strong><p>Changes persist automatically</p></div><span className="status-dot" aria-label="Connected" /></div>
       </aside>
@@ -235,6 +248,7 @@ export function FolioApp() {
           </div>
           <div className="top-actions">
             {active && <div className="owner-chip"><UserAvatar userId={active.ownerId} small /><span>{active.ownerId === userId ? "Owned by you" : getDemoUser(active.ownerId).name}</span></div>}
+            {active && <button className="secondary-button download-label" onClick={() => downloadDocument(active, "md")}><Download size={16} /> Download</button>}
             {active && <button className="secondary-button history-label" onClick={() => void openHistory()}><History size={16} /> History</button>}
             {active && <button className="share-button" onClick={() => setShareOpen(true)} disabled={active.ownerId !== userId}><Share2 size={16} /> Share</button>}
             <div className="account-wrap">
@@ -284,14 +298,17 @@ type DocumentSectionProps = {
   onToggleMenu: (id: string | null) => void;
   onRename: (document: DocumentRecord) => Promise<void>;
   onDelete: (document: DocumentRecord) => Promise<void>;
+  onDownload: (document: DocumentRecord, format: ExportFormat) => void;
 };
 
-function DocumentSection({ label, icon, rows, activeId, userId, menuId, onSelect, onToggleMenu, onRename, onDelete }: DocumentSectionProps) {
+function DocumentSection({ label, icon, rows, activeId, userId, menuId, onSelect, onToggleMenu, onRename, onDelete, onDownload }: DocumentSectionProps) {
   return <section className="nav-section"><div className="nav-label">{icon}<span>{label}</span><small>{rows.length}</small></div>{rows.length ? rows.map((row) => <div className={row.id === activeId ? "document-row active" : "document-row"} key={row.id}>
     <button className="document-link" onClick={() => onSelect(row.id)}><FileText size={16} /><span><strong>{row.title}</strong><small>Edited {relativeTime(row.updatedAt)}</small></span></button>
     <button className="document-menu-trigger" aria-label={`Actions for ${row.title}`} aria-haspopup="menu" aria-expanded={menuId === row.id} onClick={(event) => { event.stopPropagation(); onToggleMenu(menuId === row.id ? null : row.id); }}><MoreHorizontal size={16} /></button>
     {menuId === row.id && <div className="document-menu" role="menu" onClick={(event) => event.stopPropagation()}>
       <button role="menuitem" onClick={() => { onSelect(row.id); onToggleMenu(null); }}><FileText size={15} /> Open</button>
+      <button role="menuitem" onClick={() => { onToggleMenu(null); onDownload(row, "md"); }}><Download size={15} /> Download Markdown</button>
+      <button role="menuitem" onClick={() => { onToggleMenu(null); onDownload(row, "txt"); }}><Download size={15} /> Download text</button>
       {row.ownerId === userId && <button role="menuitem" onClick={() => { onToggleMenu(null); void onRename(row); }}><Pencil size={15} /> Rename</button>}
       {row.ownerId === userId && <button className="danger" role="menuitem" onClick={() => { onToggleMenu(null); void onDelete(row); }}><Trash2 size={15} /> Delete</button>}
     </div>}
