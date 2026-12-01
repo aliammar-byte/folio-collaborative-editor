@@ -2,7 +2,9 @@
 
 Folio is a calm, full-stack collaborative document editor for small teams that need to create, format, import, and share working drafts without setup friction.
 
-**Live product:** https://folio-ali-ammar-ajaia.blondebluebird64.chatgpt.site
+**Source:** https://github.com/aliammar-byte/folio-collaborative-editor
+
+**Live product:** https://folio-collaborative-editor.pheonix666999.workers.dev
 
 ## Problem and solution
 
@@ -112,7 +114,17 @@ The automated test checks that imported Markdown keeps supported structure and e
 
 ## Deployment
 
-The app builds to a Cloudflare Worker artifact and deploys through the included `.openai/hosting.json` configuration. D1 migrations in `drizzle/` are applied by the hosting workflow before the Worker is published.
+The app deploys as one Cloudflare Worker containing the frontend, API routes, and a D1 binding. It stays within Cloudflare's free Workers and D1 allowances and requires no paid service.
+
+Authenticate once, apply migrations, and deploy:
+
+```bash
+npx wrangler login
+npm run db:migrate:cloudflare
+npm run deploy:cloudflare
+```
+
+`wrangler.jsonc` contains the non-secret D1 database identifier. For GitHub-based deployment, connect this repository in **Workers & Pages → Create → Import a repository**, use `npm run deploy:cloudflare` as the deploy command, and keep the production branch as `main`.
 
 The multi-stage `Dockerfile` builds the app and runs the Worker as the non-root `node` user. To run it on a machine with Docker:
 

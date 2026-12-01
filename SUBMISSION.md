@@ -1,6 +1,8 @@
 # Folio submission
 
-**Live product:** https://folio-ali-ammar-ajaia.blondebluebird64.chatgpt.site
+**Source repository:** https://github.com/aliammar-byte/folio-collaborative-editor
+
+**Live product:** https://folio-collaborative-editor.pheonix666999.workers.dev
 
 ## Included
 
