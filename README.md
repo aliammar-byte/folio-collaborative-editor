@@ -15,7 +15,7 @@ Shared writing tools often make a simple review flow feel heavier than the docum
 - Create, rename, delete, save, and reopen documents.
 - Format content with headings, bold, italic, underline, and ordered or unordered lists.
 - Auto-save edits after an 850 ms idle period with visible save status.
-- Import `.txt` and `.md` files up to 1 MB as editable documents.
+- Import `.txt` and `.md` files up to 1 MB or `.docx` files up to 5 MB as editable documents.
 - Download documents as formatting-preserving Markdown or plain text.
 - Share owner-controlled documents with a seeded teammate.
 - Switch between three demo users to verify owned and shared access.
@@ -33,7 +33,8 @@ Shared writing tools often make a simple review flow feel heavier than the docum
 | Cloudflare D1 | Durable SQLite-compatible persistence without paid infrastructure or reviewer setup. |
 | Drizzle ORM | Typed SQL schema and immutable migrations with little runtime overhead. |
 | Zod | Runtime validation at every write API boundary. |
-| Node test runner | Fast, dependency-free tests for import security and structure preservation. |
+| Mammoth | Converts Word `.docx` structure to clean semantic HTML before Folio sanitizes it. |
+| Node test runner | Fast automated coverage for imports, exports, security, and structure preservation. |
 | ESLint + TypeScript | Static quality gates in local development and CI. |
 
 TipTap was the strongest editor-library alternative, but the timeboxed scope only needs a small formatting surface. A browser-native editing layer keeps the bundle and implementation focused. PostgreSQL would be the next persistence choice for multi-region concurrency, but D1 fits this deployment and evaluation workload better.
@@ -112,7 +113,7 @@ npm test
 npm run build
 ```
 
-The automated tests check that imported Markdown keeps supported structure, executable markup is escaped, exports preserve readable structure, and downloaded filenames are filesystem-safe. The production build also verifies route compilation and the deployable Worker artifact.
+The automated tests check that imported Markdown keeps supported structure, Word headings and emphasis convert to editable HTML, executable markup is escaped, exports preserve readable structure, and downloaded filenames are filesystem-safe. The production build also verifies route compilation and the deployable Worker artifact.
 
 ## Deployment
 
@@ -159,7 +160,7 @@ The container starts by applying the local D1 migration, then previews the built
 
 - Demo identities are intentionally seeded; production would use signed sessions and CSRF protection.
 - Collaboration is asynchronous. Live cursors and conflict-free editing need WebSockets plus a CRDT such as Yjs.
-- Markdown import supports headings, emphasis, paragraphs, and unordered lists; `.docx` is not supported.
+- Word import preserves semantic content such as headings, emphasis, and lists, but intentionally omits images, comments, tracked changes, and page-level layout.
 - Revision snapshots are capped to 20 in the interface but are not pruned from storage.
 - The browser editing command API is compact for this exercise; a production editor would use TipTap/ProseMirror for deterministic document schemas.
 

@@ -37,4 +37,4 @@ No password is required.
 
 ## Scope status
 
-All required product capabilities are complete. Real-time presence, comments, `.docx` import, and production authentication were deliberately excluded. The next 2–4 hours would go to signed sessions, share revocation and roles, then D1-backed integration tests.
+All required product capabilities are complete, with version history, document export, and `.docx` import as focused enhancements. Real-time presence, comments, and production authentication were deliberately excluded. The next 2–4 hours would go to signed sessions, share revocation and roles, then D1-backed integration tests.

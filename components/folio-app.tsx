@@ -11,6 +11,7 @@ import { demoUsers, getDemoUser, type DemoUserId } from "@/lib/demo-users";
 import { escapeHtml, markdownToHtml } from "@/lib/markdown";
 import { sanitizeRichText } from "@/lib/sanitize-rich-text";
 import { exportFilename, richTextToMarkdown, richTextToPlainText, type ExportFormat } from "@/lib/export-document";
+import { convertDocxToHtml } from "@/lib/import-docx";
 
 type DocumentRecord = { id: string; title: string; content: string; ownerId: string; createdAt: string; updatedAt: string };
 type Revision = { id: number; title: string; content: string; authorId: string; createdAt: string };
@@ -43,6 +44,7 @@ export function FolioApp() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [documentMenuId, setDocumentMenuId] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
   const [selectedShareUser, setSelectedShareUser] = useState<DemoUserId>("maya");
   const [revisions, setRevisions] = useState<Revision[]>([]);
   const [toast, setToast] = useState<string | null>(null);
@@ -133,12 +135,29 @@ export function FolioApp() {
   };
 
   const importFile = async (file: File) => {
-    if (!/\.(txt|md)$/i.test(file.name)) { showToast("Choose a .txt or .md file."); return; }
-    if (file.size > 1_000_000) { showToast("Files must be smaller than 1 MB."); return; }
-    const text = await file.text();
-    const title = file.name.replace(/\.(txt|md)$/i, "") || "Imported document";
-    const content = file.name.toLowerCase().endsWith(".md") ? markdownToHtml(text) : text.split(/\n\n+/).map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`).join("");
-    await createDocument(title, content || "<p></p>");
+    if (!/\.(txt|md|docx)$/i.test(file.name)) { showToast("Choose a .txt, .md, or .docx file."); return; }
+    const isDocx = file.name.toLowerCase().endsWith(".docx");
+    const maximumSize = isDocx ? 5_000_000 : 1_000_000;
+    if (file.size > maximumSize) { showToast(`${isDocx ? "Word documents" : "Text files"} must be smaller than ${isDocx ? "5 MB" : "1 MB"}.`); return; }
+
+    setImporting(true);
+    try {
+      const title = file.name.replace(/\.(txt|md|docx)$/i, "") || "Imported document";
+      let content: string;
+      if (isDocx) {
+        const result = await convertDocxToHtml(await file.arrayBuffer());
+        content = sanitizeRichText(result.html);
+        if (!content.trim()) throw new Error("This Word document did not contain importable text.");
+      } else {
+        const text = await file.text();
+        content = file.name.toLowerCase().endsWith(".md") ? markdownToHtml(text) : text.split(/\n\n+/).map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`).join("");
+      }
+      await createDocument(title, content || "<p></p>");
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Could not import this file.");
+    } finally {
+      setImporting(false);
+    }
   };
 
   const downloadDocument = (document: DocumentRecord, format: ExportFormat) => {
@@ -229,8 +248,8 @@ export function FolioApp() {
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="brand"><span className="brand-mark"><FileText size={19} /></span><span className="brand-copy"><strong>Folio</strong><small>Team workspace</small></span><button className="icon-button mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar"><X size={19} /></button></div>
         <button className="new-document" onClick={() => void createDocument()}><Plus size={18} /> New document</button>
-        <button className="import-button" onClick={() => fileRef.current?.click()}><Import size={17} /> Import file <span>.txt · .md</span></button>
-        <input ref={fileRef} type="file" accept=".txt,.md,text/plain,text/markdown" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importFile(file); event.target.value = ""; }} />
+        <button className="import-button" onClick={() => fileRef.current?.click()} disabled={importing}>{importing ? <LoaderCircle className="spin" size={17} /> : <Import size={17} />} {importing ? "Importing…" : "Import file"} <span>.txt · .md · .docx</span></button>
+        <input ref={fileRef} type="file" accept=".txt,.md,.docx,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importFile(file); event.target.value = ""; }} />
         <div className="search"><Search size={16} /><input aria-label="Search documents" placeholder="Search documents" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
         <nav className="document-nav" aria-label="Documents">
           <DocumentSection label="My documents" icon={<FolderOpen size={14} />} rows={owned} activeId={activeId} userId={userId} menuId={documentMenuId} onSelect={setActiveId} onToggleMenu={setDocumentMenuId} onRename={renameDocument} onDelete={deleteDocumentFromMenu} onDownload={downloadDocument} />

@@ -10,7 +10,7 @@ Create a document, rename it, add a heading and body copy, then demonstrate bold
 
 ## 1:35–2:10 — Import
 
-Import a small Markdown file. Show that its filename becomes the title and its heading, emphasis, and list become editable rich text. Mention the visible `.txt`/`.md` and 1 MB limits.
+Import a small Word document. Show that its filename becomes the title and its headings, emphasis, and lists become editable rich text. Mention the visible 5 MB Word limit and the `.txt`/`.md` alternatives.
 
 ## 2:10–3:00 — Sharing
 
@@ -22,7 +22,7 @@ Open History, identify the author and timestamp snapshots, and restore an older 
 
 ## 3:35–4:20 — Architecture and tradeoffs
 
-Show the architecture diagram and three D1 tables. Explain the deliberate cuts: no real-time presence, comments, `.docx`, or production auth. With another 2–4 hours, add signed sessions, share roles/revocation, and request-level D1 integration tests.
+Show the architecture diagram and three D1 tables. Explain the deliberate cuts: no real-time presence, comments, or production auth. With another 2–4 hours, add signed sessions, share roles/revocation, and request-level D1 integration tests.
 
 ## 4:20–4:40 — Verification
 

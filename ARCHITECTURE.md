@@ -23,7 +23,7 @@ This model is intentionally demonstrative rather than production authentication.
 ## Reliability choices
 
 - External writes are Zod-validated and bounded to a 120-character title and 500 KB of rich text.
-- Imports are limited to `.txt` and `.md` under 1 MB and HTML-escaped before conversion.
+- Imports accept `.txt` and `.md` under 1 MB and `.docx` under 5 MB. Text is escaped, while Word output is converted client-side and passed through the same strict rich-text sanitizer before persistence.
 - Auto-save exposes `unsaved`, `saving`, `saved`, and `error` states.
 - Each changed save captures a revision before returning success.
 - Indexed owner and share-user columns keep the dashboard query predictable.
