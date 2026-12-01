@@ -12,10 +12,14 @@
 - `README.md` with verified setup, usage, quality, and deployment commands
 - `ARCHITECTURE.md` with scope, boundaries, and tradeoffs
 - `AI_WORKFLOW.md` with the required first-person workflow and verification note
+- `LIVE_PRODUCT_URL.txt` with the deployed product URL
+- `WALKTHROUGH_URL.txt` with the public three-minute Loom recording
 - ADR for the identity and persistence decision
 - GitHub Actions quality workflow
 - Multi-stage non-root Dockerfile
 - Walkthrough recording script in `WALKTHROUGH_SCRIPT.md`
+
+Screenshots and a demo GIF are not included because the live deployment opens directly and requires no setup or credentials.
 
 ## Fast review path
 
